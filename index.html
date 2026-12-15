@@ -111,7 +111,7 @@ td.rk{color:var(--mute);font-weight:600;width:40px;text-align:center}th:first-ch
 </head>
 <body>
 <header><div class="wrap">
- <div class="top"><h1>Bowl Pick'em<span>2026</span></h1><span class="pot">Pot <b>$200</b></span>
+ <div class="top"><h1>Bowl Pick'em<span>2026</span></h1><span class="pot">Pot <b>$220</b></span>
   <div class="me"><label for="who">Viewing as</label><select id="who"><option value="">Choose your name</option></select></div></div>
 </div></header>
 <nav><div class="wrap"><a href="#scores" data-v="scores">Scores</a><a href="#standings" data-v="standings">Standings</a><a href="#path" data-v="path">My path</a><span class="upd" id="upd">Loading…</span></div></nav>
@@ -125,8 +125,8 @@ td.rk{color:var(--mute);font-weight:600;width:40px;text-align:center}th:first-ch
 <section class="view" id="v-standings">
  <h2 class="lead" id="lead"></h2>
  <p class="note" id="leadSub"></p>
- <div class="box"><table><thead><tr><th>#</th><th>Player</th><th>Pts</th><th class="hideS">W–L</th><th>CFP</th><th class="hideS">Max</th><th>Win %</th><th>Proj $</th></tr></thead><tbody id="tbl"></tbody></table></div>
- <p class="note" style="margin-top:14px">Winner takes the $200 pot. Ties are broken by (1) the national champion pick, then (2) CFP games right out of 11, counting the title game as your champion pick. Still tied, the pot is split. Points are picks that covered plus the champion bonus. Win % and projected payout come from 3,000 simulations of the remaining games using current lines and live scores.</p>
+ <div class="box"><table><thead><tr><th>#</th><th>Player</th><th>Pts</th><th class="hideS">W–L</th><th>CFP</th><th class="hideS">Max</th><th>Win %</th><th class="hideS">Top 3</th><th>Proj $</th></tr></thead><tbody id="tbl"></tbody></table></div>
+ <p class="note" style="margin-top:14px">$220 pot: 1st gets $150, 2nd $50, 3rd $20. Ties are broken by (1) the national champion pick, then (2) CFP games right out of 11, counting the title game as your champion pick. Players still tied split the prizes for the places they cover (two tied for 1st split $150 + $50). Points are picks that covered plus the champion bonus. Win %, top-3 % and projected payout come from 3,000 simulations of the remaining games using current lines and live scores.</p>
 </section>
 
 <section class="view" id="v-path"><div id="path"></div></section>
@@ -141,7 +141,9 @@ const FEED={'401874299':['UTAH',{w:'401874298'}],'401874320':['ND',{w:'401874296
 const URL_='https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&seasontype=3&limit=200';
 const G=D.games, P=D.players, NG=G.length, NP=P.length;
 const gi={};G.forEach((g,i)=>gi[g.id]=i);
-const CFPJ=G.map((g,j)=>g.n.includes('CFP')?j:-1).filter(j=>j>=0);const POT=200;
+const CFPJ=G.map((g,j)=>g.n.includes('CFP')?j:-1).filter(j=>j>=0);const POT=220,PRIZE=[150,50,20];
+function payouts(keys){const n=keys.length,idx=[...Array(n).keys()].sort((a,b)=>keys[b]-keys[a]),out=new Array(n).fill(0);let pos=0;
+ while(pos<n&&pos<PRIZE.length){let end=pos;while(end+1<n&&keys[idx[end+1]]===keys[idx[pos]])end++;let sum=0;for(let q=pos;q<=end;q++)sum+=PRIZE[q]||0;for(let q=pos;q<=end;q++)out[idx[q]]=sum/(end-pos+1);pos=end+1}return out}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const fmtS=s=>s==null?'':(s>0?'+':'')+s;
@@ -207,7 +209,7 @@ function remFrac(e){if(e.state!=='in')return 1;const p=e.period||1;if(p>4)return
 function simulate(N){
  const R=ratings();
  const order=[...G.map(g=>g.id),FINAL].sort((a,b)=>((EV[a]&&EV[a].date)||0)-((EV[b]&&EV[b].date)||0));
- const W=new Float64Array(NP),T3=new Float64Array(NP),RK=new Float64Array(NP),HW=new Float64Array(NP*NG),HC=new Float64Array(NP*NG),PTS=new Float64Array(NP);
+ const EV$=new Float64Array(NP),W=new Float64Array(NP),T3=new Float64Array(NP),RK=new Float64Array(NP),HW=new Float64Array(NP*NG),HC=new Float64Array(NP*NG),PTS=new Float64Array(NP);
  const champW={};const pts=new Float64Array(NP);const hit=new Uint8Array(NP*NG);
  const pre=G.map((g,j)=>{const e=EV[g.id];return{e,real:realTeams(e),open:!(e&&e.state==='post')}});
  for(let n=0;n<N;n++){
@@ -230,12 +232,13 @@ function simulate(N){
    const ok=ch===P[p].c[1];let cf=ok?1:0;for(const j of CFPJ)cf+=hit[p*NG+j];
    if(ok)s+=P[p].c[0];const key=s*10000+(ok?100:0)+cf;pts[p]=key;PTS[p]+=s;if(key>best)best=key}
   let nb=0;for(let p=0;p<NP;p++)if(pts[p]===best)nb++;
+  const pay=payouts(pts);
   for(let p=0;p<NP;p++){let above=0;for(let q=0;q<NP;q++)if(pts[q]>pts[p])above++;
-   RK[p]+=above+1;if(above<3)T3[p]++;
+   RK[p]+=above+1;if(pay[p]>0)T3[p]++;EV$[p]+=pay[p];
    const sh=pts[p]===best?1/nb:0;W[p]+=sh;
-   for(let j=0;j<NG;j++)if(pre[j].open&&hit[p*NG+j]){HC[p*NG+j]++;HW[p*NG+j]+=sh}}
+   for(let j=0;j<NG;j++)if(pre[j].open&&hit[p*NG+j]){HC[p*NG+j]++;HW[p*NG+j]+=pay[p]}}
  }
- return{N,W,T3,RK,PTS,HW,HC,champW,open:pre.map(x=>x.open)};
+ return{N,W,T3,RK,PTS,HW,HC,EV$,champW,open:pre.map(x=>x.open)};
 }
 
 /* ---------- views ---------- */
@@ -279,17 +282,18 @@ function renderScores(){
  const days={};for(const g of list){if(shown.has(g.id))continue;const k=dayKey(EV[g.id].date);(days[k]=days[k]||[]).push(g)}
  $('board').innerHTML=Object.entries(days).map(([d,gs])=>`<h3 class="day">${esc(d)}</h3><div class="grid">${gs.map(g=>card(g)).join('')}</div>`).join('')+`<h3 class="day">National Championship</h3><div class="grid">${champCard()}</div>`;
 }
-function ranked(){const t=table();if(SIM)t.forEach(r=>r.wp=SIM.W[r.i]/SIM.N);
+function ranked(){const t=table();if(SIM)t.forEach(r=>{r.wp=SIM.W[r.i]/SIM.N;r.ev=SIM.EV$[r.i]/SIM.N;r.itm=SIM.T3[r.i]/SIM.N});
  t.forEach(x=>x.key=x.pts*10000+(x.cb?100:0)+x.cfp);
  t.sort((a,b)=>b.key-a.key||(b.wp||0)-(a.wp||0)||b.max-a.max);let r=0,prev=null;t.forEach((x,k)=>{if(x.key!==prev){r=k+1;prev=x.key}x.rank=r});return t}
-const money=v=>v>=.5?'$'+Math.round(v):v>0?'<$1':'$0';
+const money=v=>v>=9.95?'$'+Math.round(v):v>=.005?'$'+v.toFixed(2).replace(/\.00$/,''):'$0';
 function renderStandings(){
  const t=ranked();const lead=t.filter(x=>x.rank===1);const fav=SIM?[...t].sort((a,b)=>b.wp-a.wp)[0]:null;
  const done=G.every(g=>EV[g.id]&&EV[g.id].state==='post')&&EV[FINAL]&&EV[FINAL].state==='post';
- $('lead').textContent=done?(lead.length>1?`${lead.map(x=>x.n).join(', ')} split $200 ($${(POT/lead.length).toFixed(2).replace(/\.00$/,'')} each)`:`${lead[0].n} wins $200`):lead.length>1?`${lead.length}-way tie for first at ${lead[0].pts}`:`${lead[0].n} leads with ${lead[0].pts}`;
+ const fin=done?payouts(t.map(x=>x.key)):null;
+ $('lead').textContent=done?t.filter((x,k)=>fin[k]>0).map((x,k)=>`${x.n} ${money(fin[t.indexOf(x)])}`).join(' · '):lead.length>1?`${lead.length}-way tie for first at ${lead[0].pts}`:`${lead[0].n} leads with ${lead[0].pts}`;
  $('leadSub').textContent=fav?`Title favorite right now: ${fav.n} at ${Math.round(fav.wp*100)}%. ${t.filter(x=>x.wp<0.0005).length} of ${NP} are nearly out.`:'Crunching odds…';
  const mx=Math.max(...t.map(x=>x.wp||0),.01);
- $('tbl').innerHTML=t.map(x=>`<tr data-n="${esc(x.n)}" class="${x.n===me?'meRow':''}"><td class="rk">${x.rank}</td><td>${esc(x.n)}${x.lv?` <span class="livep">+${x.lv} live</span>`:''}</td><td class="pts">${x.pts}</td><td class="hideS">${x.w}–${x.l}</td><td>${x.cfp}</td><td class="hideS">${x.max}</td><td>${SIM?`<span class="bar hideS" style="width:${Math.round(36*(x.wp||0)/mx)}px"></span>${(x.wp*100).toFixed(x.wp<.1?1:0)}%`:'…'}</td><td class="money">${SIM?money(x.wp*POT):'…'}</td></tr>`).join('');
+ $('tbl').innerHTML=t.map(x=>`<tr data-n="${esc(x.n)}" class="${x.n===me?'meRow':''}"><td class="rk">${x.rank}</td><td>${esc(x.n)}${x.lv?` <span class="livep">+${x.lv} live</span>`:''}</td><td class="pts">${x.pts}</td><td class="hideS">${x.w}–${x.l}</td><td>${x.cfp}</td><td class="hideS">${x.max}</td><td>${SIM?`<span class="bar hideS" style="width:${Math.round(36*(x.wp||0)/mx)}px"></span>${(x.wp*100).toFixed(x.wp<.1?1:0)}%`:'…'}</td><td class="hideS">${SIM?Math.round(x.itm*100)+'%':'…'}</td><td class="money">${SIM?money(x.ev):'…'}</td></tr>`).join('');
 }
 const ord=n=>n+(['th','st','nd','rd'][((n%100-20)%10+10)%10<4&&!(n%100>10&&n%100<14)?((n%100-20)%10+10)%10:0]||'th');
 function renderPath(){
@@ -297,7 +301,7 @@ function renderPath(){
  if(i<0){el.innerHTML=`<div class="ph"><h2>Whose path are we looking at?</h2><p>Pick a name to see win odds, the games that matter most, and a full pick card.</p></div><div class="names">${P.map(p=>`<button class="pk" data-n="${esc(p.n)}">${esc(p.n)}</button>`).join('')}</div>`;return}
  const t=ranked(),r=t.find(x=>x.i===i),p=P[i];const tied=t.filter(x=>x.rank===r.rank).length>1;
  const wp=SIM?SIM.W[i]/SIM.N:null;const gap=t[0].pts-r.pts;
- let roots=[];if(SIM){const N=SIM.N,Wt=SIM.W[i];
+ let roots=[];if(SIM){const N=SIM.N,Wt=SIM.EV$[i];
   G.forEach((g,j)=>{if(!SIM.open[j])return;const hc=SIM.HC[i*NG+j],hw=SIM.HW[i*NG+j];if(hc<20||N-hc<20)return;
    roots.push({g,j,ph:hw/hc,pm:(Wt-hw)/(N-hc)})});roots.forEach(x=>x.d=x.ph-x.pm);roots.sort((a,b)=>b.d-a.d)}
  const champW=SIM?(SIM.champW[p.c[1]]||0)/SIM.N:null;
@@ -306,9 +310,9 @@ function renderPath(){
  const res=s=>`<span class="res ${s}">${s==='y'?'W':s==='n'?'L':s==='ly'||s==='ln'?'LIVE':'–'}</span>`;
  const when=g=>{const e=EV[g.id];return e?(e.state==='in'?'Live, '+e.detail:e.state==='post'?'Final':tz(e.date)):''};
  const cn=TEAMS[p.c[1]]?TEAMS[p.c[1]].n:p.c[1];
- el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''}</p></div>
- <div class="strip"><div class="win"><b>${pc(wp)}</b><span>Win chance</span></div><div><b>${wp==null?'…':money(wp*POT)}</b><span>Proj. payout</span></div><div><b>${r.pts}</b><span>Points · ${r.w}–${r.l}</span></div><div><b>${r.max}</b><span>Max possible</span></div><div><b>${r.cfp}<small style="font-size:15px;color:var(--mute)">/11</small></b><span>CFP right</span></div></div>
- <div class="cols"><div><div class="sec">Games that swing your odds most</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>If it hits</th><th>If not</th></tr></thead><tbody>${roots.slice(0,7).map(x=>`<tr><td>${esc(x.g.n)}<small>${esc(when(x.g))}</small></td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td class="up">${pc(x.ph)}</td><td class="dn">${pc(x.pm)}</td></tr>`).join('')||'<tr><td colspan="4">No open games move your odds.</td></tr>'}</tbody></table></div>
+ el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''} · max ${r.max} points</p></div>
+ <div class="strip"><div class="win"><b>${pc(wp)}</b><span>Win chance</span></div><div><b>${SIM?Math.round(SIM.T3[i]/SIM.N*100)+'%':'…'}</b><span>Top-3 chance</span></div><div><b>${SIM?money(SIM.EV$[i]/SIM.N):'…'}</b><span>Proj. payout</span></div><div><b>${r.pts}</b><span>Points · ${r.w}–${r.l}</span></div><div><b>${r.cfp}<small style="font-size:15px;color:var(--mute)">/11</small></b><span>CFP right</span></div></div>
+ <div class="cols"><div><div class="sec">Games that swing your payout most</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>If it hits</th><th>If not</th></tr></thead><tbody>${roots.slice(0,7).map(x=>`<tr><td>${esc(x.g.n)}<small>${esc(when(x.g))}</small></td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td class="up">${money(x.ph)}</td><td class="dn">${money(x.pm)}</td></tr>`).join('')||'<tr><td colspan="4">No open games move your payout.</td></tr>'}</tbody></table></div>
  <div class="sec">Champion pick</div><div class="box" style="padding:12px 14px"><b>${esc(p.c[0]+'. '+cn)}</b> — ${r.cb?`<span class="up">hit, +${p.c[0]} points</span>`:r.champAlive?`worth ${p.c[0]} point${p.c[0]>1?'s':''} if they win it all${champW!=null?` (${Math.round(champW*100)}% chance)`:''}`:'<span style="color:var(--r)">eliminated</span>'}</div></div>
  <div><div class="sec">Picks few others made</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>Others</th><th></th></tr></thead><tbody>${bold.slice(0,8).map(x=>`<tr><td>${esc(x.g.n)}</td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td>${x.same||'Just you'}</td><td>${res(pickState(x.g,p.p[x.j]))}</td></tr>`).join('')||'<tr><td colspan="4">You went with the crowd on every game.</td></tr>'}</tbody></table></div></div></div>
  <div class="sec">Full pick card</div><div class="card2">${G.map((g,j)=>`<div><span class="b">${esc(g.n.replace(' · CFP Quarterfinal',' (CFP QF)').replace(' · CFP Semifinal',' (CFP SF)').replace('CFP First Round · ','CFP R1: '))}</span><span class="p">${esc(pickLbl(g,p.p[j]))}</span>${res(pickState(g,p.p[j]))}</div>`).join('')}</div>`;
@@ -341,7 +345,7 @@ document.addEventListener('click',ev=>{const g=ev.target.closest('.g[data-g]');i
  const tr=ev.target.closest('tr[data-n]');if(tr){setMe(tr.dataset.n);location.hash='path';return}
  const b=ev.target.closest('.pk');if(b)setMe(b.dataset.n)});
 window.addEventListener('hashchange',render);
-window.PE={get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
+window.PE={payouts,get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
 render();load();
 }
 </script>
