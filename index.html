@@ -78,12 +78,14 @@ th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
 tr.meRow td{background:#fff7e8}
 td.pts{font-size:17px;font-weight:800}
 td.rk{color:var(--mute);font-weight:600;width:40px;text-align:center}th:first-child{text-align:center}
+.bar.hideS{display:inline-block}@media(max-width:640px){.bar.hideS{display:none}}
 .bar{display:inline-block;height:5px;border-radius:3px;background:var(--g);vertical-align:middle;margin-right:8px}
 .livep{display:block;color:var(--live);font-size:12px;font-weight:600;line-height:1.2}
 .money{color:var(--g);font-weight:700}
 .lead{font-size:clamp(22px,3.5vw,28px);font-weight:800;letter-spacing:-.01em}
 .note{font-size:13px;color:var(--mute);margin:6px 0 16px;max-width:70ch}
-@media(max-width:640px){th,td{padding:10px 6px;font-size:13px}.hideS{display:none}.pot{display:none}}
+.showS{display:none}
+@media(max-width:640px){th,td{padding:10px 5px;font-size:13px}.hideS{display:none}.showS{display:inline}.pot{display:none}td.rk{width:28px}th{letter-spacing:.02em}}
 .ph h2{font-size:clamp(24px,4vw,30px);font-weight:800;letter-spacing:-.01em}
 .ph p{margin:2px 0 0;color:var(--mute)}
 .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:16px 0 6px}
@@ -105,6 +107,43 @@ td.rk{color:var(--mute);font-weight:600;width:40px;text-align:center}th:first-ch
 .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pk{min-height:42px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}.pk:hover{border-color:var(--ink)}
 @media(max-width:700px){.hero .g{grid-column:auto}}
+.pos{display:inline-block;width:11px;height:7px;border-radius:50%;background:#7a3e16;margin-left:7px;vertical-align:1px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.fld{perspective:420px;perspective-origin:50% 0;margin:6px 14px 2px;height:76px}
+.fld3{display:flex;height:100%;transform:rotateX(34deg);transform-origin:50% 100%;border-radius:5px;overflow:hidden;box-shadow:0 10px 14px -8px rgba(0,0,0,.45)}
+.turf{flex:1;position:relative;background:linear-gradient(90deg,rgba(255,255,255,.85) 0 1px,transparent 1px) 0 0/10% 100%,repeating-linear-gradient(90deg,#3c8a3e 0 10%,#357f37 10% 20%);border-left:2px solid #fff;border-right:2px solid #fff}
+.turf b{position:absolute;bottom:3px;transform:translateX(-50%);font-size:8px;font-weight:700;color:rgba(255,255,255,.8)}
+.ez{width:9%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em}
+.ez span{writing-mode:vertical-rl}.ez.l span{transform:rotate(180deg)}
+.los{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#3b8cff}
+.fd{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffd21f}
+.ball{position:absolute;top:50%;left:var(--b);width:15px;height:9px;margin:-4px 0 0 -7px;border-radius:50%;background:radial-gradient(ellipse at 40% 35%,#a8592a,#6b3210);box-shadow:0 2px 2px rgba(0,0,0,.4);animation:mv 1.1s cubic-bezier(.3,.7,.3,1)}
+.ball::after{content:"";position:absolute;left:4px;right:4px;top:4px;height:1px;background:#fff;opacity:.9}
+@keyframes mv{from{left:var(--a)}to{left:var(--b)}}
+.fld.rz .turf{box-shadow:inset 0 0 0 2px rgba(198,43,43,.55)}
+.dd{font-size:12px;padding:6px 14px 0;color:var(--ink)}.dd em{font-style:normal;font-size:10px;font-weight:700;color:#fff;background:var(--r);padding:1px 5px;border-radius:3px;margin-left:4px}
+.lp{font-size:12px;color:var(--mute);padding:2px 14px 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cvr{margin:0 14px 12px;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.cvh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:6px}
+.cr{display:flex;align-items:center;gap:10px;padding:3px 0}
+.cl{flex:1;display:flex;align-items:center;gap:8px;font-size:13px}.cl img,.cl .lg{width:22px;height:22px;font-size:7px}
+.sw{width:14px;height:3px;border-radius:2px}
+.chip{font-size:12px;font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:2px 7px;min-width:46px;text-align:center}
+.cp{font-size:20px;font-weight:800;min-width:52px;text-align:right;color:var(--mute)}.cp.lead{color:var(--ink)}
+.cwrap{position:relative;margin:6px 30px 0 0}
+.cch{display:block;width:100%;height:120px;overflow:visible}.cch .q{stroke:#c9ced4;stroke-dasharray:2 3;stroke-width:1;vector-effect:non-scaling-stroke}.cch .mid{stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.cch polyline{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.cy{position:absolute;right:-30px;top:-6px;bottom:-6px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--mute);width:26px;text-align:right}
+.cx{display:grid;grid-template-columns:repeat(4,1fr);font-size:10px;color:var(--mute);text-align:center;margin:3px 30px 4px 0}
+tr.out td{color:#a3a9b1}tr.out td.pts{color:#a3a9b1}tr.out .money{color:#a3a9b1}
+.elim{display:inline-block;margin-left:8px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#8a9099;border:1px solid #d5d9de;border-radius:3px;padding:0 5px;vertical-align:1px}
+.outnote{margin:6px 0 0;font-size:13px;color:var(--r)}
+.tn{display:grid;grid-template-columns:1fr 1fr}.tn div{padding:12px 14px}.tn div+div{border-left:1px solid var(--line)}
+.tn span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.tn b{display:block;font-size:15px;margin:2px 0}.tn small{font-size:12px;color:var(--mute)}
+.pbp{grid-column:1/-1;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.pl2{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;padding:5px 0;border-bottom:1px solid var(--soft);font-size:12px;line-height:1.35}
+.pl2:last-child{border-bottom:0}.pq{color:var(--mute);white-space:nowrap}.pt b{font-weight:700}.ps{font-weight:700;white-space:nowrap}
+.pl2.scp .pt{color:var(--ink);font-weight:500}.pl2.scp{background:linear-gradient(90deg,var(--gb),transparent 70%);margin:0 -6px;padding:5px 6px;border-radius:4px}
+.pbpm{margin:4px 0;font-size:12px;color:var(--mute)}
 @media(max-width:560px){.me select{flex:1;max-width:none}.upd{order:-1;padding:8px 0 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -125,8 +164,8 @@ td.rk{color:var(--mute);font-weight:600;width:40px;text-align:center}th:first-ch
 <section class="view" id="v-standings">
  <h2 class="lead" id="lead"></h2>
  <p class="note" id="leadSub"></p>
- <div class="box"><table><thead><tr><th>#</th><th>Player</th><th>Pts</th><th class="hideS">W–L</th><th>CFP</th><th class="hideS">Max</th><th>Win %</th><th class="hideS">Top 3</th><th>Proj $</th></tr></thead><tbody id="tbl"></tbody></table></div>
- <p class="note" style="margin-top:14px">$230 pot: 1st gets $160, 2nd $50, 3rd $20. Ties are broken by (1) the national champion pick, then (2) CFP games right out of 11, counting the title game as your champion pick. Players still tied split the prizes for the places they cover (two tied for 1st split $160 + $50). Points are picks that covered plus the champion bonus. Win %, top-3 % and projected payout come from 3,000 simulations of the remaining games using current lines and live scores.</p>
+ <div class="box"><table><thead><tr><th>#</th><th>Player</th><th>Pts</th><th class="hideS">W–L</th><th>CFP</th><th class="hideS">Max</th><th>Win %</th><th class="hideS">Top 3</th><th><span class="hideS">If ended now</span><span class="showS">Now</span></th></tr></thead><tbody id="tbl"></tbody></table></div>
+ <p class="note" style="margin-top:14px">$230 pot: 1st gets $160, 2nd $50, 3rd $20. Ties are broken by (1) the national champion pick, then (2) CFP games right out of 11, counting the title game as your champion pick. Players still tied split the prizes for the places they cover (two tied for 1st split $160 + $50). Points are picks that covered plus the champion bonus. "If ended now" is the payout if no more games were played, with tiebreakers and splits applied. Win % and top-3 % come from 10,000 simulations of the remaining games using current lines and live scores.</p>
 </section>
 
 <section class="view" id="v-path"><div id="path"></div></section>
@@ -158,8 +197,8 @@ function parse(j){
  for(const e of j.events||[]){
   const c=e.competitions[0], s=e.status||{};
   const comps=c.competitors.map(t=>{const tm=t.team||{};const a=tm.abbreviation;
-   if(a&&a!=='TBD')TEAMS[a]={n:tm.location||tm.displayName||a,logo:tm.logo||'',color:tm.color||''};
-   return{a,ha:t.homeAway,sc:t.score===''||t.score==null?null:+t.score,rk:t.curatedRank&&t.curatedRank.current<26?t.curatedRank.current:null,win:t.winner}});
+   if(a&&a!=='TBD')TEAMS[a]={n:tm.location||tm.displayName||a,logo:tm.logo||'',color:tm.color||'',alt:tm.alternateColor||''};
+   return{a,id:String(tm.id||''),ha:t.homeAway,sc:t.score===''||t.score==null?null:+t.score,rk:t.curatedRank&&t.curatedRank.current<26?t.curatedRank.current:null,win:t.winner}});
   let odds=null;const o=c.odds&&c.odds[0];
   if(o){const h=comps.find(x=>x.ha==='home'),a=comps.find(x=>x.ha==='away');let L=null;
    const m=/^(\S+)\s+(-?\d+(?:\.\d+)?)/.exec(o.details||'');
@@ -168,7 +207,7 @@ function parse(j){
    else if(m&&h&&m[1]===h.a)L=Math.abs(+m[2]);else if(m&&a&&m[1]===a.a)L=-Math.abs(+m[2]);
    else if(typeof o.spread==='number')L=-o.spread;
    if(L!=null&&h&&a)odds={home:h.a,away:a.a,homeBy:L}}
-  ev[e.id]={id:e.id,date:new Date(e.date),state:s.type?s.type.state:'pre',done:!!(s.type&&s.type.completed),detail:s.type?s.type.shortDetail:'',period:s.period||0,clock:s.displayClock||'',comps,odds,name:(c.notes&&c.notes[0]&&c.notes[0].headline)||e.name};
+  ev[e.id]={id:e.id,date:new Date(e.date),state:s.type?s.type.state:'pre',done:!!(s.type&&s.type.completed),detail:s.type?s.type.shortDetail:'',period:s.period||0,clock:s.displayClock||'',comps,odds,sit:c.situation&&s.type&&s.type.state==='in'?{dist:c.situation.distance,yl:c.situation.yardLine,pt:c.situation.possessionText||'',dd:c.situation.downDistanceText||c.situation.shortDownDistanceText||'',poss:String(c.situation.possession||''),last:(c.situation.lastPlay&&c.situation.lastPlay.text)||'',rz:!!c.situation.isRedZone}:null,name:(c.notes&&c.notes[0]&&c.notes[0].headline)||e.name};
  }
  // semifinal slotting: swap if ESPN put the other bracket half in a bowl
  const o=ev['401874300'],s=ev['401874301'];
@@ -188,6 +227,7 @@ function pickState(g,pk){const e=EV[g.id];if(!e||e.state==='pre')return'p';const
 function eliminated(){const out=new Set();for(const id of Object.keys(EV)){const e=EV[id];if(e.state!=='post'||!realTeams(e))continue;
  for(const c of e.comps)if(SEED[c.a]&&c.win===false)out.add(c.a)}return out}
 function champ(){const e=EV[FINAL];if(!e||e.state!=='post')return null;const w=e.comps.find(c=>c.win);return w?w.a:null}
+function eliminatedSet(t){const out=new Set();t.forEach(x=>{if(t.filter(y=>y!==x&&y.pts>x.max).length>=PRIZE.length)out.add(x.i)});return out}
 function table(){
  const el=eliminated(),ch=champ();
  return P.map((p,i)=>{let w=0,l=0,lv=0,open=0;
@@ -199,14 +239,48 @@ function table(){
 
 /* ---------- simulation ---------- */
 const SD=13.5;
-function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function Phi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function PhiInv(p){p=Math.min(.9995,Math.max(.0005,p));let lo=-6,hi=6;for(let k=0;k<50;k++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m}return(lo+hi)/2}
+function fracLeft(q,clock){if(!q)return 1;if(q>4)return .03;const [mm,ss]=String(clock||'15:00').split(':').map(Number);return Math.max(.02,Math.min(1,((15*(4-q))+(mm||0)+(ss||0)/60)/60))}
+function sideSpread(g,k){const j=gi[g.id];const pk=P.map(p=>p.p[j]).find(x=>x[0]===k&&x[1]!=null);if(pk)return pk[1];const o=P.map(p=>p.p[j]).find(x=>x[0]===1-k&&x[1]!=null);return o?-o[1]:0}
+function homeExp(e){if(!e.odds)return 0;const h=e.comps.find(c=>c.ha==='home');return e.odds.home===(h&&h.a)?e.odds.homeBy:-e.odds.homeBy}
+// chance side 0 covers OUR spread, from expected final home margin mu and spread of outcomes sd
+function cov0(g,e,mu,sd){const h=e.comps.find(c=>c.ha==='home');const k=h?sideOf(g,h.a):-1;if(k<0)return null;const m0=k===0?mu:-mu;return Phi((m0+sideSpread(g,0))/sd)}
+function coverInfo(g,e){if(!e||!realTeams(e))return null;const d=PBP[g.id];
+ const mk=w=>{const sd=SD*Math.sqrt(w.f);return{x:1-w.f,v:cov0(g,e,sd*PhiInv(w.p),sd)}};
+ const series=d&&d.wp&&d.wp.length>2?d.wp.map(mk).filter(x=>x.v!=null):null;
+ if(e.state==='post'){if(!series)return null;const m=margin0(g,e);const p=m==null?null:((m+sideSpread(g,0))>0?1:0);if(p==null)return null;series.push({x:1,v:p});return{p,series,final:true}}
+ if(e.state==='pre'){const p=cov0(g,e,homeExp(e),SD);return p==null?null:{p,series:null}}
+ const f=fracLeft(e.period,e.clock),sd=SD*Math.sqrt(f);let p=null;
+ if(d&&d.wpNow!=null)p=cov0(g,e,sd*PhiInv(d.wpNow),sd);
+ if(p==null){const h=e.comps.find(c=>c.ha==='home'),a=e.comps.find(c=>c.ha==='away');p=cov0(g,e,(h.sc||0)-(a.sc||0)+f*homeExp(e),sd)}
+ if(p==null)return null;if(series)series.push({x:1-f,v:p});return{p,series}}
+function tcol(a,fb){const h=TEAMS[a]&&TEAMS[a].color;return/^[0-9a-f]{6}$/i.test(h||'')?'#'+h:fb}
+function chart(series,c0,c1,uid){const W=320,H=120,M=H/2;let mx=0;series=series.map(s=>{mx=Math.max(mx,s.x);return{x:mx,v:s.v}});
+ const P=series.map(s=>[s.x*W,H-s.v*H]);const line=P.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+ const area=`M0,${M} `+P.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')+` L${P[P.length-1][0].toFixed(1)},${M} Z`;
+ return`<svg class="cch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="t${uid}"><rect x="0" y="0" width="${W}" height="${M}"/></clipPath><clipPath id="b${uid}"><rect x="0" y="${M}" width="${W}" height="${M}"/></clipPath></defs>
+ ${[.25,.5,.75].map(q=>`<line class="q" x1="${q*W}" x2="${q*W}" y1="0" y2="${H}"/>`).join('')}<line class="q" x1="0" x2="${W}" y1="${H*.25}" y2="${H*.25}"/><line class="q" x1="0" x2="${W}" y1="${H*.75}" y2="${H*.75}"/>
+ <path d="${area}" fill="${c0}" fill-opacity=".22" clip-path="url(#t${uid})"/><path d="${area}" fill="${c1}" fill-opacity=".22" clip-path="url(#b${uid})"/>
+ <line class="mid" x1="0" x2="${W}" y1="${M}" y2="${M}"/>
+ <polyline points="${line}" stroke="${c0}" clip-path="url(#t${uid})"/><polyline points="${line}" stroke="${c1}" clip-path="url(#b${uid})"/></svg>`}
+function coverHtml(g,e){const c=coverInfo(g,e);if(!c)return'';const real=realTeams(e);
+ const t0=real.find(x=>sideOf(g,x.a)===0),t1=real.find(x=>sideOf(g,x.a)===1);if(!t0||!t1)return'';
+ const s0=sideSpread(g,0),s1=sideSpread(g,1);let c0=tcol(t0.a,'#1f4fbf'),c1=tcol(t1.a,'#c62b2b');
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),dist=(x,y)=>{const a=rgb(x),b=rgb(y);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])},lum=h=>{const c=rgb(h);return .3*c[0]+.59*c[1]+.11*c[2]};
+ if(dist(c0,c1)<120){const al=TEAMS[t1.a]&&TEAMS[t1.a].alt;const ac=/^[0-9a-f]{6}$/i.test(al||'')?'#'+al:'';c1=ac&&dist(c0,ac)>=120&&lum(ac)<215?ac:'#8a9099'}
+ const p0=Math.round(c.p*100),p1=100-p0;
+ const row=(t,sp,pc,col)=>`<div class="cr"><span class="cl">${logo(t.a)}<b>${esc(t.a)}</b><span class="sw" style="background:${col}"></span></span><span class="chip">${sp?fmtS(sp):'Win'}</span><span class="cp${pc>=50?' lead':''}">${pc}%</span></div>`;
+ return`<div class="cvr"><div class="cvh">Chance to cover our spread${c.final?' · final':''}</div>${row(t0,s0,p0,c0)}${c.series?`<div class="cwrap">${chart(c.series,c0,c1,g.id)}<div class="cy"><span>100</span><span>50</span><span>100</span></div></div><div class="cx"><span>1st</span><span>2nd</span><span>3rd</span><span>4th</span></div>`:''}${row(t1,s1,p1,c1)}</div>`}
+let rnd=Math.random;function seed(a){rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function ratings(){const R={};for(const t in SEED)R[t]=-1.5*SEED[t];
  for(const id of ['401874297','401874296','401874298','401874295']){const e=EV[id];if(!e||!e.odds)continue;
   const fav=e.odds.homeBy>=0?e.odds.home:e.odds.away,dog=fav===e.odds.home?e.odds.away:e.odds.home,L=Math.abs(e.odds.homeBy);
   if(R[fav]==null||R[dog]==null)continue;const res=L-(R[fav]-R[dog]);R[fav]+=res/2;R[dog]-=res/2}return R}
 function remFrac(e){if(e.state!=='in')return 1;const p=e.period||1;if(p>4)return .03;
  const [mm,ss]=(e.clock||'15:00').split(':').map(Number);const left=(15*(4-p))+(mm||0)+(ss||0)/60;return Math.max(.02,Math.min(1,left/60))}
-function simulate(N){
+function simulate(N){seed(20261215);
  const R=ratings();
  const order=[...G.map(g=>g.id),FINAL].sort((a,b)=>((EV[a]&&EV[a].date)||0)-((EV[b]&&EV[b].date)||0));
  const EV$=new Float64Array(NP),W=new Float64Array(NP),T3=new Float64Array(NP),RK=new Float64Array(NP),HW=new Float64Array(NP*NG),HC=new Float64Array(NP*NG),PTS=new Float64Array(NP);
@@ -222,7 +296,7 @@ function simulate(N){
    else{const fd=FEED[id];if(!fd)continue;[a,b]=fd.map(x=>typeof x==='string'?x:win[x.w]);if(!a||!b)continue}
    let exp;if(e&&e.odds&&((e.odds.home===a&&e.odds.away===b)||(e.odds.home===b&&e.odds.away===a)))exp=e.odds.home===a?e.odds.homeBy:-e.odds.homeBy;
    else exp=(R[a]!=null&&R[b]!=null)?R[a]-R[b]:0;
-   let m=cur+f*exp+gauss()*SD*Math.sqrt(f);if(Math.abs(m)<.5)m=Math.random()<.5?1:-1;
+   let m=cur+f*exp+gauss()*SD*Math.sqrt(f);if(Math.abs(m)<.5)m=rnd()<.5?1:-1;
    win[id]=m>0?a:b;
    if(j!=null){const k=sideOf(G[j],a);m0[j]=k===1?-m:m}}
   const ch=win[FINAL];champW[ch]=(champW[ch]||0)+1;
@@ -236,7 +310,7 @@ function simulate(N){
   for(let p=0;p<NP;p++){let above=0;for(let q=0;q<NP;q++)if(pts[q]>pts[p])above++;
    RK[p]+=above+1;if(pay[p]>0)T3[p]++;EV$[p]+=pay[p];
    const sh=pts[p]===best?1/nb:0;W[p]+=sh;
-   for(let j=0;j<NG;j++)if(pre[j].open&&hit[p*NG+j]){HC[p*NG+j]++;HW[p*NG+j]+=pay[p]}}
+   for(let j=0;j<NG;j++)if(pre[j].open&&hit[p*NG+j]){HC[p*NG+j]++;HW[p*NG+j]+=pay[p]>0?1:0}}
  }
  return{N,W,T3,RK,PTS,HW,HC,EV$,champW,open:pre.map(x=>x.open)};
 }
@@ -245,15 +319,45 @@ function simulate(N){
 const $=id=>document.getElementById(id);
 const tz=d=>d.toLocaleDateString([], {weekday:'short',month:'numeric',day:'numeric'})+' · '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
 const dayKey=d=>d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
-function logo(a){const t=TEAMS[a];return t&&t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:`<span class="lg">${esc(a)}</span>`}
+function logo(a){const t=TEAMS[a];if(t&&t.logo)return`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'lg',textContent:'${esc(a)}'}))">`;const c=t&&/^[0-9a-f]{6}$/i.test(t.color||'')?'#'+t.color:'';return`<span class="lg"${c?` style="background:${c};color:#fff;border-color:${c}"`:''}>${esc(a)}</span>`}
 function statusTxt(e){if(!e)return'';if(e.state==='in')return`<span class="st live"><b>LIVE</b>${esc(e.detail)}</span>`;if(e.state==='post')return`<span class="st">${esc(e.detail||'Final')}</span>`;return`<span class="st">${esc(tz(e.date))}</span>`}
 function teamRows(g,e){
  let rows;const real=realTeams(e);
  if(real){const ord=[...real].sort((x,y)=>(x.ha==='away'?0:1)-(y.ha==='away'?0:1));
-  rows=ord.map(c=>({a:c.a,sc:c.sc,rk:c.rk,lose:e.state==='post'&&c.win===false}))}
+  rows=ord.map(c=>({a:c.a,sc:c.sc,rk:c.rk,lose:e.state==='post'&&c.win===false,pos:!!(e.sit&&e.sit.poss&&e.sit.poss===c.id)}))}
  else rows=g?g.s.map(s=>({a:s.join(' / '),multi:s.length>1})):[{a:'TBD'},{a:'TBD'}];
- return rows.map(r=>`<div class="tm${r.lose?' lose':''}">${r.multi||!TEAMS[r.a]?`<span class="lg">${r.a==='TBD'?'?':''}</span>`:logo(r.a)}<span class="nm">${r.rk?`<span class="rk">${r.rk}</span>`:''}${esc(r.multi?'Winner of '+r.a:(TEAMS[r.a]?TEAMS[r.a].n:r.a))}</span>${r.sc!=null&&e&&e.state!=='pre'?`<span class="sc">${r.sc}</span>`:''}</div>`).join('');
+ return rows.map(r=>`<div class="tm${r.lose?' lose':''}">${r.multi||!TEAMS[r.a]?`<span class="lg">${r.a==='TBD'?'?':''}</span>`:logo(r.a)}<span class="nm">${r.rk?`<span class="rk">${r.rk}</span>`:''}${esc(r.multi?'Winner of '+r.a:(TEAMS[r.a]?TEAMS[r.a].n:r.a))}${r.pos?'<i class="pos" title="Has the ball"></i>':''}</span>${r.sc!=null&&e&&e.state!=='pre'?`<span class="sc">${r.sc}</span>`:''}</div>`).join('');
 }
+const BALL={},OPEN=new Set(),PBP={};
+const SUM='https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=';
+function field(e){const t=e.sit;if(!t)return'';const aw=e.comps.find(c=>c.ha==='away'),hm=e.comps.find(c=>c.ha==='home');if(!aw||!hm)return'';
+ let x=null;const m=/^([A-Za-z&-]+)?\s*(\d{1,2})$/.exec(t.pt.trim());
+ if(m){const n=+m[2];x=!m[1]||n===50?50:m[1]===aw.a?n:m[1]===hm.a?100-n:null}
+ if(x==null&&typeof t.yl==='number')x=100-t.yl;if(x==null)return'';
+ const dir=t.poss===aw.id?1:t.poss===hm.id?-1:0;const goal=/goal/i.test(t.dd);
+ const fd=dir&&t.dist&&!goal?Math.max(0,Math.min(100,x+dir*t.dist)):null;
+ const from=BALL[e.id]!=null?BALL[e.id]:x;BALL[e.id]=x;
+ const col=c=>{const h=TEAMS[c.a]&&TEAMS[c.a].color;return/^[0-9a-f]{6}$/i.test(h||'')?'#'+h:'#555'};
+ const hasBall=dir===1?aw:dir===-1?hm:null;
+ return`<div class="fld${t.rz?' rz':''}"><div class="fld3"><div class="ez l" style="background:${col(aw)}"><span>${esc(aw.a)}</span></div><div class="turf">${[10,20,30,40,50,60,70,80,90].map(v=>`<b style="left:${v}%">${v<=50?v:100-v}</b>`).join('')}<i class="los" style="left:${x}%"></i>${fd!=null?`<i class="fd" style="left:${fd}%"></i>`:''}<span class="ball${dir<0?' rev':''}" style="--a:${from}%;--b:${x}%"></span></div><div class="ez r" style="background:${col(hm)}"><span>${esc(hm.a)}</span></div></div></div>
+ <div class="dd">${hasBall?`<b>${esc(hasBall.a)} ball</b> · `:''}${esc(t.dd||t.pt)}${t.rz?' <em>Red zone</em>':''}</div>${t.last?`<div class="lp">${esc(t.last)}</div>`:''}`}
+async function getPBP(id){const e=EV[id];if(!e||e.state==='pre')return;const c=PBP[id];if(c&&(e.state==='post'||Date.now()-c.t<40e3))return;
+ PBP[id]=Object.assign({},c||{},{t:Date.now()});
+ try{const r=await fetch(SUM+id,{cache:'no-store'});const d=await r.json();
+  const ab={};((d.header&&d.header.competitions[0].competitors)||[]).forEach(c=>ab[c.id]=c.team.abbreviation);
+  const dr=d.drives||{};const list=[...(dr.previous||[])];if(dr.current&&!list.some(x=>x.id===dr.current.id))list.push(dr.current);
+  const plays=[];list.forEach(v=>(v.plays||[]).forEach(p=>plays.push({id:p.id,q:p.period&&p.period.number,c:p.clock&&p.clock.displayValue,t:p.text||'',tm:ab[(p.start&&p.start.team&&p.start.team.id)||(v.team&&v.team.id)]||'',sc:!!p.scoringPlay,s:p.awayScore!=null?p.awayScore+'–'+p.homeScore:''})));
+  const scoring=(d.scoringPlays||[]).map(p=>({q:p.period&&p.period.number,c:p.clock&&p.clock.displayValue,t:p.text||'',tm:(p.team&&p.team.abbreviation)||'',sc:true,s:p.awayScore!=null?p.awayScore+'–'+p.homeScore:''}));
+  const byId={};plays.forEach(p=>{if(p.id)byId[p.id]=p});
+  const wpRaw=(d.winprobability||[]).map(w=>{const pl=byId[w.playId];return pl?{f:fracLeft(pl.q,pl.c),p:w.homeWinPercentage+(w.tiePercentage||0)/2}:null}).filter(Boolean);
+  const wpLast=(d.winprobability||[]).slice(-1)[0];
+  PBP[id]={t:Date.now(),wp:wpRaw,wpNow:wpLast?wpLast.homeWinPercentage+(wpLast.tiePercentage||0)/2:null,plays:plays.filter(p=>p.t&&!/^(End of|Start of)/i.test(p.t)).slice(-12).reverse(),scoring:scoring.reverse()};
+ }catch(err){PBP[id]=Object.assign({},PBP[id]||{},{err:true})}
+ render()}
+function pbpHtml(g,e){if(!e||e.state==='pre')return'';const d=PBP[g.id];const final=e.state==='post';
+ if(!d||(!d.plays&&!d.err))return'<div class="pbp"><h4>Play by play</h4><p class="pbpm">Loading…</p></div>';
+ const list=final?d.scoring:d.plays;if(!list||!list.length)return`<div class="pbp"><h4>${final?'Scoring plays':'Play by play'}</h4><p class="pbpm">${d.err?'Couldn\'t load plays right now.':'No plays yet.'}</p></div>`;
+ return`<div class="pbp"><h4>${final?'Scoring plays':'Latest plays'}</h4>${list.slice(0,final?20:12).map(p=>`<div class="pl2${p.sc?' scp':''}"><span class="pq">${p.q?'Q'+(p.q>4?'OT':p.q):''} ${esc(p.c||'')}</span><span class="pt"><b>${esc(p.tm)}</b> ${esc(p.t)}</span>${p.sc&&p.s?`<span class="ps">${esc(p.s)}</span>`:''}</div>`).join('')}</div>`}
 function card(g,big){
  const e=EV[g.id],j=gi[g.id];
  const groups=[[],[]],lines=[{},{}];
@@ -265,8 +369,8 @@ function card(g,big){
  const picks=[0,1].filter(k=>groups[k].length).map(k=>`<div class="pr ${rc(st(k))}"><i style="width:${Math.round(groups[k].length/NP*100)}%"></i><span class="pl">${esc(lbl(k))}${meSide===k?'<em>You</em>':''}</span><span class="pc">${groups[k].length} pick${groups[k].length>1?'s':''}</span></div>`).join('');
  let cov='';const m=margin0(g,e);
  if(e&&e.state==='in'&&m!=null){const sp=P.find(p=>p.p[j][1]!=null);if(sp){const pk=sp.p[j];const v=(pk[0]===0?m:-m)+pk[1];const k=v>0?pk[0]:1-pk[0];cov=`${esc(lbl(k))} covering`}else cov=`${esc(sideLbl(g,m>0?0:1))} leading`}
- return`<article class="g${big?' big':''}${e&&e.state==='in'?' live':''}" data-g="${j}"><div class="gh"><span class="bowl">${esc(g.n)}</span>${statusTxt(e)}</div><div class="teams">${teamRows(g,e)}</div><div class="picks">${picks}</div>${cov?`<div class="cov">${cov}</div>`:''}
- <div class="who">${[0,1].map(k=>`<div><h4>${esc(lbl(k))}</h4>${groups[k].map(n=>`<span class="${n===me?'me2':''}">${esc(n)}</span>`).join('')||'<span>Nobody</span>'}</div>`).join('')}</div></article>`;
+ return`<article class="g${big?' big':''}${e&&e.state==='in'?' live':''}${OPEN.has(g.id)?' open':''}" data-g="${j}"><div class="gh"><span class="bowl">${esc(g.n)}</span>${statusTxt(e)}</div><div class="teams">${teamRows(g,e)}</div>${e&&e.state==='in'?field(e):''}<div class="picks">${picks}</div>${cov?`<div class="cov">${cov}</div>`:''}${coverHtml(g,e)}
+ <div class="who">${pbpHtml(g,e)}${[0,1].map(k=>`<div><h4>${esc(lbl(k))}</h4>${groups[k].map(n=>`<span class="${n===me?'me2':''}">${esc(n)}</span>`).join('')||'<span>Nobody</span>'}</div>`).join('')}</div></article>`;
 }
 function champCard(){const e=EV[FINAL];if(!e)return'';const c={};P.forEach(p=>{const k=p.c[0]+'. '+p.c[1];c[k]=(c[k]||0)+1});
  const ch=champ();
@@ -285,23 +389,26 @@ function renderScores(){
 function ranked(){const t=table();if(SIM)t.forEach(r=>{r.wp=SIM.W[r.i]/SIM.N;r.ev=SIM.EV$[r.i]/SIM.N;r.itm=SIM.T3[r.i]/SIM.N});
  t.forEach(x=>x.key=x.pts*10000+(x.cb?100:0)+x.cfp);
  t.sort((a,b)=>b.key-a.key||(b.wp||0)-(a.wp||0)||b.max-a.max);let r=0,prev=null;t.forEach((x,k)=>{if(x.key!==prev){r=k+1;prev=x.key}x.rank=r});return t}
-const money=v=>v>=9.95?'$'+Math.round(v):v>=.005?'$'+v.toFixed(2).replace(/\.00$/,''):'$0';
+const money=v=>'$'+(Math.abs(v-Math.round(v))<.005?Math.round(v):v.toFixed(2));
 function renderStandings(){
  const t=ranked();const lead=t.filter(x=>x.rank===1);const fav=SIM?[...t].sort((a,b)=>b.wp-a.wp)[0]:null;
  const done=G.every(g=>EV[g.id]&&EV[g.id].state==='post')&&EV[FINAL]&&EV[FINAL].state==='post';
  const fin=done?payouts(t.map(x=>x.key)):null;
  $('lead').textContent=done?t.filter((x,k)=>fin[k]>0).map((x,k)=>`${x.n} ${money(fin[t.indexOf(x)])}`).join(' · '):lead.length>1?`${lead.length}-way tie for first at ${lead[0].pts}`:`${lead[0].n} leads with ${lead[0].pts}`;
- $('leadSub').textContent=fav?`Title favorite right now: ${fav.n} at ${Math.round(fav.wp*100)}%. ${t.filter(x=>x.wp<0.0005).length} of ${NP} are nearly out.`:'Crunching odds…';
- const mx=Math.max(...t.map(x=>x.wp||0),.01);
- $('tbl').innerHTML=t.map(x=>`<tr data-n="${esc(x.n)}" class="${x.n===me?'meRow':''}"><td class="rk">${x.rank}</td><td>${esc(x.n)}${x.lv?` <span class="livep">+${x.lv} live</span>`:''}</td><td class="pts">${x.pts}</td><td class="hideS">${x.w}–${x.l}</td><td>${x.cfp}</td><td class="hideS">${x.max}</td><td>${SIM?`<span class="bar hideS" style="width:${Math.round(36*(x.wp||0)/mx)}px"></span>${(x.wp*100).toFixed(x.wp<.1?1:0)}%`:'…'}</td><td class="hideS">${SIM?Math.round(x.itm*100)+'%':'…'}</td><td class="money">${SIM?money(x.ev):'…'}</td></tr>`).join('');
+ const EL=eliminatedSet(t);
+ $('leadSub').textContent=(fav?`Title favorite right now: ${fav.n} at ${Math.round(fav.wp*100)}%. `:'')+(EL.size?`${NP-EL.size} of ${NP} can still finish in the money.`:`All ${NP} can still finish in the money.`);
+ const mx=Math.max(...t.map(x=>x.wp||0),.01);const nowPay=payouts(t.map(x=>x.key));
+ $('tbl').innerHTML=t.map((x,k)=>`<tr data-n="${esc(x.n)}" class="${x.n===me?'meRow':''}${EL.has(x.i)?' out':''}"><td class="rk">${x.rank}</td><td>${esc(x.n)}${EL.has(x.i)?'<span class="elim">Eliminated</span>':''}${x.lv?` <span class="livep">+${x.lv} live</span>`:''}</td><td class="pts">${x.pts}</td><td class="hideS">${x.w}–${x.l}</td><td>${x.cfp}</td><td class="hideS">${x.max}</td><td>${SIM?`<span class="bar hideS" style="width:${Math.round(36*(x.wp||0)/mx)}px"></span>${(x.wp*100).toFixed(x.wp<.1?1:0)}%`:'…'}</td><td class="hideS">${SIM?Math.round(x.itm*100)+'%':'…'}</td><td class="money">${nowPay[k]?money(nowPay[k]):''}</td></tr>`).join('');
 }
 const ord=n=>n+(['th','st','nd','rd'][((n%100-20)%10+10)%10<4&&!(n%100>10&&n%100<14)?((n%100-20)%10+10)%10:0]||'th');
 function renderPath(){
  const el=$('path');const i=P.findIndex(p=>p.n===me);
  if(i<0){el.innerHTML=`<div class="ph"><h2>Whose path are we looking at?</h2><p>Pick a name to see win odds, the games that matter most, and a full pick card.</p></div><div class="names">${P.map(p=>`<button class="pk" data-n="${esc(p.n)}">${esc(p.n)}</button>`).join('')}</div>`;return}
- const t=ranked(),r=t.find(x=>x.i===i),p=P[i];const tied=t.filter(x=>x.rank===r.rank).length>1;
+ const t=ranked(),r=t.find(x=>x.i===i),p=P[i];const tied=t.filter(x=>x.rank===r.rank).length>1;const isOut=eliminatedSet(t).has(i);
+ const sim=P.map((q,k)=>k===i?null:{n:q.n,same:q.p.filter((x,j)=>x[0]===p.p[j][0]).length}).filter(Boolean);const hi=Math.max(...sim.map(x=>x.same)),lo=Math.min(...sim.map(x=>x.same));
+ const twins=sim.filter(x=>x.same===hi).map(x=>x.n),nems=sim.filter(x=>x.same===lo).map(x=>x.n);
  const wp=SIM?SIM.W[i]/SIM.N:null;const gap=t[0].pts-r.pts;
- let roots=[];if(SIM){const N=SIM.N,Wt=SIM.EV$[i];
+ let roots=[];if(SIM){const N=SIM.N,Wt=SIM.T3[i];
   G.forEach((g,j)=>{if(!SIM.open[j])return;const hc=SIM.HC[i*NG+j],hw=SIM.HW[i*NG+j];if(hc<20||N-hc<20)return;
    roots.push({g,j,ph:hw/hc,pm:(Wt-hw)/(N-hc)})});roots.forEach(x=>x.d=x.ph-x.pm);roots.sort((a,b)=>b.d-a.d)}
  const champW=SIM?(SIM.champW[p.c[1]]||0)/SIM.N:null;
@@ -310,11 +417,12 @@ function renderPath(){
  const res=s=>`<span class="res ${s}">${s==='y'?'W':s==='n'?'L':s==='ly'||s==='ln'?'LIVE':'–'}</span>`;
  const when=g=>{const e=EV[g.id];return e?(e.state==='in'?'Live, '+e.detail:e.state==='post'?'Final':tz(e.date)):''};
  const cn=TEAMS[p.c[1]]?TEAMS[p.c[1]].n:p.c[1];
- el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''} · max ${r.max} points</p></div>
- <div class="strip"><div class="win"><b>${pc(wp)}</b><span>Win chance</span></div><div><b>${SIM?Math.round(SIM.T3[i]/SIM.N*100)+'%':'…'}</b><span>Top-3 chance</span></div><div><b>${SIM?money(SIM.EV$[i]/SIM.N):'…'}</b><span>Proj. payout</span></div><div><b>${r.pts}</b><span>Points · ${r.w}–${r.l}</span></div><div><b>${r.cfp}<small style="font-size:15px;color:var(--mute)">/11</small></b><span>CFP right</span></div></div>
- <div class="cols"><div><div class="sec">Games that swing your payout most</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>If it hits</th><th>If not</th></tr></thead><tbody>${roots.slice(0,7).map(x=>`<tr><td>${esc(x.g.n)}<small>${esc(when(x.g))}</small></td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td class="up">${money(x.ph)}</td><td class="dn">${money(x.pm)}</td></tr>`).join('')||'<tr><td colspan="4">No open games move your payout.</td></tr>'}</tbody></table></div>
+ el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''} · max ${r.max} points</p>${isOut?'<p class="outnote">Eliminated: at least three players already have more points than you can still reach.</p>':''}</div>
+ <div class="strip"><div class="win"><b>${pc(wp)}</b><span>Win chance</span></div><div><b>${SIM?Math.round(SIM.T3[i]/SIM.N*100)+'%':'…'}</b><span>Top-3 chance</span></div><div><b>${(()=>{const np=payouts(t.map(x=>x.key))[t.indexOf(r)];return np?money(np):'$0'})()}</b><span>If it ended now</span></div><div><b>${r.pts}</b><span>Points · ${r.w}–${r.l}</span></div><div><b>${r.cfp}<small style="font-size:15px;color:var(--mute)">/11</small></b><span>CFP right</span></div></div>
+ <div class="cols"><div><div class="sec">Games that swing your top-3 chances most</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>If it hits</th><th>If not</th></tr></thead><tbody>${roots.slice(0,7).map(x=>`<tr><td>${esc(x.g.n)}<small>${esc(when(x.g))}</small></td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td class="up">${pc(x.ph)}</td><td class="dn">${pc(x.pm)}</td></tr>`).join('')||'<tr><td colspan="4">No open games move your chances.</td></tr>'}</tbody></table></div>
  <div class="sec">Champion pick</div><div class="box" style="padding:12px 14px"><b>${esc(p.c[0]+'. '+cn)}</b> — ${r.cb?`<span class="up">hit, +${p.c[0]} points</span>`:r.champAlive?`worth ${p.c[0]} point${p.c[0]>1?'s':''} if they win it all${champW!=null?` (${Math.round(champW*100)}% chance)`:''}`:'<span style="color:var(--r)">eliminated</span>'}</div></div>
- <div><div class="sec">Picks few others made</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>Others</th><th></th></tr></thead><tbody>${bold.slice(0,8).map(x=>`<tr><td>${esc(x.g.n)}</td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td>${x.same||'Just you'}</td><td>${res(pickState(x.g,p.p[x.j]))}</td></tr>`).join('')||'<tr><td colspan="4">You went with the crowd on every game.</td></tr>'}</tbody></table></div></div></div>
+ <div><div class="sec">Pick twin &amp; nemesis</div><div class="box tn"><div><span>Twin</span><b>${esc(twins.join(', '))}</b><small>${hi} of ${NG} picks the same</small></div><div><span>Nemesis</span><b>${esc(nems.join(', '))}</b><small>only ${lo} of ${NG} the same</small></div></div>
+ <div class="sec">Picks few others made</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>Others</th><th></th></tr></thead><tbody>${bold.slice(0,8).map(x=>`<tr><td>${esc(x.g.n)}</td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td>${x.same||'Just you'}</td><td>${res(pickState(x.g,p.p[x.j]))}</td></tr>`).join('')||'<tr><td colspan="4">You went with the crowd on every game.</td></tr>'}</tbody></table></div></div></div>
  <div class="sec">Full pick card</div><div class="card2">${G.map((g,j)=>`<div><span class="b">${esc(g.n.replace(' · CFP Quarterfinal',' (CFP QF)').replace(' · CFP Semifinal',' (CFP SF)').replace('CFP First Round · ','CFP R1: '))}</span><span class="p">${esc(pickLbl(g,p.p[j]))}</span>${res(pickState(g,p.p[j]))}</div>`).join('')}</div>`;
 }
 function render(){const v=(location.hash.slice(1)||'scores').split('-')[0];const view=['scores','standings','path'].includes(v)?v:'scores';
@@ -324,11 +432,11 @@ function render(){const v=(location.hash.slice(1)||'scores').split('-')[0];const
  if(view==='scores')renderScores();else if(view==='standings')renderStandings();else renderPath()}
 
 /* ---------- loop ---------- */
-let busy=false,lastOk=null;
+let busy=false,lastOk=null,lastSig='';
 async function load(){if(busy)return;busy=true;
- try{const r=await fetch(URL_,{cache:'no-store'});if(!r.ok)throw new Error(r.status);EV=parse(await r.json());lastOk=new Date();
-  render();setTimeout(()=>{SIM=simulate(3000);
-   render();stamp()},30)}
+ try{const r=await fetch(URL_,{cache:'no-store'});if(!r.ok)throw new Error(r.status);EV=parse(await r.json());lastOk=new Date();Object.values(EV).forEach(e=>{if(e.state==='in'&&gi[e.id]!=null)getPBP(e.id)});
+  render();const sig=JSON.stringify(Object.values(EV).map(e=>[e.id,e.state,e.period,e.clock,e.comps.map(c=>c.a+':'+c.sc),e.odds&&e.odds.homeBy]));
+  if(sig!==lastSig){lastSig=sig;setTimeout(()=>{SIM=simulate(10000);render();stamp()},30)}}
  catch(e){$('upd').textContent='Couldn\'t reach ESPN just now — retrying.'}
  busy=false;stamp();schedule()}
 function stamp(){if(!lastOk)return;const live=Object.values(EV).filter(e=>e.state==='in'&&G.some(g=>g.id===e.id)||e.id===FINAL&&e.state==='in').length;
@@ -341,11 +449,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 const sel=$('who');sel.innerHTML+=P.map(p=>`<option>${esc(p.n)}</option>`).join('');sel.value=me;
 function setMe(n){me=n;sel.value=n;try{localStorage.setItem('pe-me',n)}catch(e){}render()}
 sel.addEventListener('change',()=>setMe(sel.value));
-document.addEventListener('click',ev=>{const g=ev.target.closest('.g[data-g]');if(g){g.classList.toggle('open');return}
+document.addEventListener('click',ev=>{const g=ev.target.closest('.g[data-g]');if(g){const id=G[+g.dataset.g].id;if(OPEN.has(id))OPEN.delete(id);else{OPEN.add(id);getPBP(id)}g.classList.toggle('open',OPEN.has(id));return}
  const tr=ev.target.closest('tr[data-n]');if(tr){setMe(tr.dataset.n);location.hash='path';return}
  const b=ev.target.closest('.pk');if(b)setMe(b.dataset.n)});
 window.addEventListener('hashchange',render);
-window.PE={payouts,get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
+window.PE={payouts,field,coverInfo,eliminatedSet,Phi,PhiInv,get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
 render();load();
 }
 </script>
