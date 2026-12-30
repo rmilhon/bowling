@@ -36,7 +36,7 @@ main.wrap{padding-top:22px;padding-bottom:70px}
 .view{display:none}.view.on{display:block}
 .sec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:26px 0 10px}
 .hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
-.hero .g{grid-column:span 2}
+.hero.one .g{grid-column:span 2}
 .day{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:28px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
 .g{background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer;overflow:hidden}
@@ -107,7 +107,7 @@ td.rk{color:var(--mute);font-weight:600;width:40px;text-align:center}th:first-ch
 .card2 .b{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card2 .p{font-weight:700}
 .names{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pk{min-height:42px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}.pk:hover{border-color:var(--ink)}
-@media(max-width:700px){.hero .g{grid-column:auto}}
+@media(max-width:700px){.hero.one .g{grid-column:auto}}
 .pos{display:inline-block;width:11px;height:7px;border-radius:50%;background:#7a3e16;margin-left:7px;vertical-align:1px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .fld{perspective:420px;perspective-origin:50% 0;margin:6px 14px 2px;height:76px}
 .fld3{display:flex;height:100%;transform:rotateX(34deg);transform-origin:50% 100%;border-radius:5px;overflow:hidden;box-shadow:0 10px 14px -8px rgba(0,0,0,.45)}
@@ -190,7 +190,9 @@ function payouts(keys){const n=keys.length,idx=[...Array(n).keys()].sort((a,b)=>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const fmtS=s=>s==null?'':(s>0?'+':'')+s;
-const sideLbl=(g,k)=>g.s[k].join('/');
+let ELIMT=new Set();
+const alive=(g,k)=>{const a=g.s[k].filter(t=>!ELIMT.has(t));return a.length?a:g.s[k]};
+const sideLbl=(g,k)=>alive(g,k).join('/');
 const pickLbl=(g,pk)=>sideLbl(g,pk[0])+(pk[1]!=null?' '+fmtS(pk[1]):'');
 let EV={}, TEAMS={}, SIM=null, me='';
 try{me=localStorage.getItem('pe-me')||''}catch(e){}
@@ -345,7 +347,7 @@ function teamRows(g,e){
  let rows;const real=realTeams(e);
  if(real){const ord=[...real].sort((x,y)=>(x.ha==='away'?0:1)-(y.ha==='away'?0:1));
   rows=ord.map(c=>({a:c.a,sc:c.sc,rk:c.rk,lose:e.state==='post'&&c.win===false,pos:!!(e.sit&&e.sit.poss&&e.sit.poss===c.id)}))}
- else rows=g?g.s.map(s=>({a:s.join(' / '),multi:s.length>1})):[{a:'TBD'},{a:'TBD'}];
+ else rows=g?[0,1].map(k=>{const x=alive(g,k);return x.length===1?{a:x[0]}:{a:x.join(' / '),multi:true}}):[{a:'TBD'},{a:'TBD'}];
  return rows.map(r=>`<div class="tm${r.lose?' lose':''}">${r.multi||!TEAMS[r.a]?`<span class="lg">${r.a==='TBD'?'?':''}</span>`:logo(r.a)}<span class="nm">${r.rk?`<span class="rk">${r.rk}</span>`:''}${esc(r.multi?'Winner of '+r.a:(TEAMS[r.a]?TEAMS[r.a].n:r.a))}${r.pos?'<i class="pos" title="Has the ball"></i>':''}</span>${r.sc!=null&&e&&e.state!=='pre'?`<span class="sc">${r.sc}</span>`:''}</div>`).join('');
 }
 const BALL={},OPEN=new Set(),PBP={};
@@ -396,15 +398,23 @@ function champCard(){const e=EV[FINAL];if(!e)return'';const c={};P.forEach(p=>{c
  const ch=champ();
  return`<article class="g"><div class="gh"><span class="bowl">National Championship</span>${statusTxt(e)}</div><div class="teams">${teamRows(null,e)}</div><div class="picks" style="font-size:13px">Champion picks: ${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<b style="color:${ch&&k.endsWith(' '+ch)?'var(--g)':'inherit'}">${esc(k)}</b> ×${v}`).join(' · ')}</div></article>`}
 function renderScores(){
- const list=G.map(g=>g).filter(g=>EV[g.id]).sort((a,b)=>EV[a.id].date-EV[b.id].date);
- const live=list.filter(g=>EV[g.id].state==='in');
- const next=list.filter(g=>EV[g.id].state==='pre').slice(0,live.length?0:2);
- const recent=live.length?[]:list.filter(g=>EV[g.id].state==='post').slice(-1);
- const heroG=[...live,...next];$('heroT').textContent=live.length?'Live now':next.length?'Up next':'Latest';
- $('hero').innerHTML=heroG.length?heroG.map(g=>card(g,true)).join(''):recent.map(g=>card(g,true)).join('');
- const shown=new Set(heroG.map(g=>g.id));
- const days={};for(const g of list){if(shown.has(g.id))continue;const k=dayKey(EV[g.id].date);(days[k]=days[k]||[]).push(g)}
- $('board').innerHTML=Object.entries(days).map(([d,gs])=>`<h3 class="day">${esc(d)}</h3><div class="grid">${gs.map(g=>card(g)).join('')}</div>`).join('')+`<h3 class="day">National Championship</h3><div class="grid">${champCard()}</div>`;
+ const list=G.filter(g=>EV[g.id]).sort((a,b)=>EV[a.id].date-EV[b.id].date);
+ const ce=EV[FINAL],now=new Date(),dk=d=>d.toDateString(),today=dk(now);
+ const all=[...list.map(g=>({g,e:EV[g.id]})),...(ce?[{g:null,e:ce}]:[])];
+ let pick=all.filter(x=>x.e.state==='in'||dk(x.e.date)===today),title='Today';
+ if(!pick.length){const nx=all.filter(x=>x.e.state==='pre').sort((a,b)=>a.e.date-b.e.date)[0];
+  if(nx){const d=dk(nx.e.date);pick=all.filter(x=>dk(x.e.date)===d&&x.e.state!=='post');title='Up next · '+nx.e.date.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'})}
+  else{pick=all.filter(x=>x.e.state==='post').sort((a,b)=>b.e.date-a.e.date).slice(0,1);title='Latest'}}
+ pick.sort((a,b)=>(a.e.state==='in'?0:1)-(b.e.state==='in'?0:1)||a.e.date-b.e.date);
+ const nLive=pick.filter(x=>x.e.state==='in').length;
+ if(title==='Today'){const done=pick.filter(x=>x.e.state==='post').length;title=`Today · ${pick.length} game${pick.length>1?'s':''}${nLive?` · ${nLive} live`:''}${done?` · ${done} final`:''}`}
+ $('heroT').textContent=title;
+ $('hero').className='hero'+(pick.length===1?' one':'');
+ $('hero').innerHTML=pick.map(x=>x.g?card(x.g,x.e.state==='in'):champCard()).join('');
+ const shown=new Set(pick.map(x=>x.e.id));
+ const up={},past={};for(const g of list){if(shown.has(g.id))continue;const e=EV[g.id];const tgt=e.state==='post'&&!list.some(x=>dk(EV[x.id].date)===dk(e.date)&&EV[x.id].state!=='post')?past:up;const k=dayKey(e.date);(tgt[k]=tgt[k]||[]).push(g)}
+ const sec=(o,rev)=>Object.entries(o).sort((x,y)=>(EV[x[1][0].id].date-EV[y[1][0].id].date)*(rev?-1:1)).map(([d,gs])=>`<h3 class="day">${esc(d)}</h3><div class="grid">${gs.map(g=>card(g)).join('')}</div>`).join('');
+ $('board').innerHTML=sec(up,false)+(ce&&!shown.has(FINAL)?`<h3 class="day">National Championship</h3><div class="grid">${champCard()}</div>`:'')+(Object.keys(past).length?`<div class="sec" style="margin-top:40px">Earlier results</div>`+sec(past,true):'');
 }
 function ranked(){const t=table();if(SIM)t.forEach(r=>{r.wp=SIM.W[r.i]/SIM.N;r.ev=SIM.EV$[r.i]/SIM.N;r.itm=SIM.T3[r.i]/SIM.N});
  t.forEach(x=>x.key=x.pts*10000+(x.cb?100:0)+x.cfp);
@@ -471,7 +481,7 @@ function render(){const v=(location.hash.slice(1)||'scores').split('-')[0];const
 /* ---------- loop ---------- */
 let busy=false,lastOk=null,lastSig='';
 async function load(){if(busy)return;busy=true;
- try{const r=await fetch(URL_,{cache:'no-store'});if(!r.ok)throw new Error(r.status);EV=parse(await r.json());lastOk=new Date();Object.values(EV).forEach(e=>{if(e.state==='in'&&gi[e.id]!=null)getPBP(e.id)});
+ try{const r=await fetch(URL_,{cache:'no-store'});if(!r.ok)throw new Error(r.status);EV=parse(await r.json());ELIMT=eliminated();lastOk=new Date();Object.values(EV).forEach(e=>{if(e.state==='in'&&gi[e.id]!=null)getPBP(e.id)});
   render();const sig=JSON.stringify(Object.values(EV).map(e=>[e.id,e.state,e.period,e.clock,e.comps.map(c=>c.a+':'+c.sc),e.odds&&e.odds.homeBy]));
   if(sig!==lastSig){lastSig=sig;setTimeout(()=>{SIM=simulate(10000);render();stamp()},30)}}
  catch(e){$('upd').textContent='Couldn\'t reach ESPN just now — retrying.'}
