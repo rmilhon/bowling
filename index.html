@@ -249,7 +249,19 @@ function winOut(i){const t=table(),el=eliminated(),ch=champ(),me_=P[i];
   const meRow=rows[i];return{T,rows:sorted,meRow,tied:sorted.filter(r=>r.rank===meRow.rank).length>1}});
  return{left,scen,mine,champ:ch}}
 function controlsDestiny(i){const w=winOut(i);return w.left>0&&w.scen.length>0&&w.scen.every(s=>s.meRow.rank===1&&!s.tied)}
-function eliminatedSet(t){const out=new Set();t.forEach(x=>{if(t.filter(y=>y!==x&&y.pts>x.max).length>=PRIZE.length)out.add(x.i)});return out}
+// Best possible finish for player i. Every remaining pick hitting maximizes i's margin over each rival at once
+// (agreeing rivals gain the same point; opposing rivals lose it), so the only real choice is who wins the title.
+// For each team still alive, force the playoff games on that team's path and let i's other picks hit.
+function bestCase(i){const el=eliminated(),ch=champ(),me_=P[i];const open=G.map(g=>!(EV[g.id]&&EV[g.id].state==='post'));
+ const closed=P.map(q=>{let w=0,cf=0;G.forEach((g,j)=>{if(!open[j]&&pickState(g,q.p[j])==='y'){w++;if(CFPJ.includes(j))cf++}});return{w,cf}});
+ const Ts=ch?[ch]:Object.keys(SEED).filter(T=>!el.has(T));let best=null;
+ for(const T of Ts){const out=G.map((g,j)=>{if(!open[j])return -1;if(!ch&&CFPJ.includes(j)){const k=sideOf(g,T);if(k>=0)return k}return me_.p[j][0]});
+  const keys=P.map((q,k)=>{let w=closed[k].w,cf=closed[k].cf;G.forEach((g,j)=>{if(open[j]&&q.p[j][0]===out[j]){w++;if(CFPJ.includes(j))cf++}});const ok=q.c[1]===T;return(w+(ok?q.c[0]:0))*10000+(ok?100:0)+cf+(ok?1:0)});
+  const pay=payouts(keys);const r={T,rank:keys.filter(x=>x>keys[i]).length+1,tied:keys.filter(x=>x===keys[i]).length>1,pay:pay[i]};
+  if(!best||r.pay>best.pay||(r.pay===best.pay&&r.rank<best.rank))best=r}
+ return best}
+const seasonDone=()=>G.every(g=>EV[g.id]&&EV[g.id].state==='post')&&EV[FINAL]&&EV[FINAL].state==='post';
+function eliminatedSet(t){const out=new Set();if(seasonDone())return out;P.forEach((p,i)=>{const b=bestCase(i);if(b&&b.pay<=0)out.add(i)});return out}
 function table(){
  const el=eliminated(),ch=champ();
  return P.map((p,i)=>{let w=0,l=0,lv=0,open=0;
@@ -434,7 +446,7 @@ const ord=n=>n+(['th','st','nd','rd'][((n%100-20)%10+10)%10<4&&!(n%100>10&&n%100
 function renderPath(){
  const el=$('path');const i=P.findIndex(p=>p.n===me);
  if(i<0){el.innerHTML=`<div class="ph"><h2>Whose path are we looking at?</h2><p>Pick a name to see win odds, the games that matter most, and a full pick card.</p></div><div class="names">${P.map(p=>`<button class="pk" data-n="${esc(p.n)}">${esc(p.n)}</button>`).join('')}</div>`;return}
- const t=ranked(),r=t.find(x=>x.i===i),p=P[i];const tied=t.filter(x=>x.rank===r.rank).length>1;const isOut=eliminatedSet(t).has(i);
+ const t=ranked(),r=t.find(x=>x.i===i),p=P[i];const tied=t.filter(x=>x.rank===r.rank).length>1;const bc=bestCase(i),isOut=!seasonDone()&&bc&&bc.pay<=0;
  const sim=P.map((q,k)=>k===i?null:{n:q.n,same:q.p.filter((x,j)=>x[0]===p.p[j][0]).length}).filter(Boolean);const hi=Math.max(...sim.map(x=>x.same)),lo=Math.min(...sim.map(x=>x.same));
  const twins=sim.filter(x=>x.same===hi).map(x=>x.n),nems=sim.filter(x=>x.same===lo).map(x=>x.n);
  const wp=SIM?SIM.W[i]/SIM.N:null;const gap=t[0].pts-r.pts;
@@ -447,7 +459,7 @@ function renderPath(){
  const res=s=>`<span class="res ${s}">${s==='y'?'W':s==='n'?'L':s==='ly'||s==='ln'?'LIVE':'–'}</span>`;
  const when=g=>{const e=EV[g.id];return e?(e.state==='in'?'Live, '+e.detail:e.state==='post'?'Final':tz(e.date)):''};
  const cn=TEAMS[p.c[1]]?TEAMS[p.c[1]].n:p.c[1];
- el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''} · max ${r.max} points</p>${isOut?'<p class="outnote">Eliminated: at least three players already have more points than you can still reach.</p>':''}</div>
+ el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''} · max ${r.max} points${bc&&!isOut&&!seasonDone()?` · best possible finish: ${bc.tied?'T-':''}${ord(bc.rank)} (${money(bc.pay)})`:''}</p>${isOut?`<p class="outnote">Eliminated from the money. Even in your best possible scenario you finish ${(bc.tied?'T-':'')+ord(bc.rank)}, outside the top 3.</p>`:''}</div>
  <div class="strip"><div class="win"><b>${pc(wp)}</b><span>Win chance</span></div><div><b>${SIM?Math.round(SIM.T3[i]/SIM.N*100)+'%':'…'}</b><span>Top-3 chance</span></div><div><b>${(()=>{const np=payouts(t.map(x=>x.key))[t.indexOf(r)];return np?money(np):'$0'})()}</b><span>If it ended now</span></div><div><b>${r.pts}</b><span>Points · ${r.w}–${r.l}</span></div><div><b>${r.cfp}<small style="font-size:15px;color:var(--mute)">/11</small></b><span>CFP right</span></div></div>
  <div class="cols"><div><div class="sec">Games that swing your top-3 chances most</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>If it hits</th><th>If not</th></tr></thead><tbody>${roots.slice(0,7).map(x=>`<tr><td>${esc(x.g.n)}<small>${esc(when(x.g))}</small></td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td class="up">${pc(x.ph)}</td><td class="dn">${pc(x.pm)}</td></tr>`).join('')||'<tr><td colspan="4">No open games move your chances.</td></tr>'}</tbody></table></div>
  <div class="sec">Champion pick</div><div class="box" style="padding:12px 14px"><b>${esc(p.c[0]+'. '+cn)}</b> — ${r.cb?`<span class="up">hit, +${p.c[0]} points</span>`:r.champAlive?`worth ${p.c[0]} point${p.c[0]>1?'s':''} if they win it all${champW!=null?` (${Math.round(champW*100)}% chance)`:''}`:'<span style="color:var(--r)">eliminated</span>'}</div></div>
@@ -500,7 +512,7 @@ document.addEventListener('click',ev=>{const g=ev.target.closest('.g[data-g]');i
  const tr=ev.target.closest('tr[data-n]');if(tr){setMe(tr.dataset.n);location.hash='path';return}
  const b=ev.target.closest('.pk');if(b)setMe(b.dataset.n)});
 window.addEventListener('hashchange',render);
-window.PE={winOut,controlsDestiny,payouts,field,coverInfo,eliminatedSet,Phi,PhiInv,get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
+window.PE={bestCase,winOut,controlsDestiny,payouts,field,coverInfo,eliminatedSet,Phi,PhiInv,get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
 render();load();
 }
 </script>
