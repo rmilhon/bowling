@@ -142,6 +142,8 @@ tr.out td{color:#a3a9b1}tr.out td.pts{color:#a3a9b1}tr.out .money{color:#a3a9b1}
 .danger{display:inline-block;margin-left:8px;font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:var(--r);border-radius:3px;padding:1px 6px;vertical-align:1px}
 tr.dgr td{background:#fdf0ef;animation:dbg 1.6s ease-in-out infinite}@keyframes dbg{50%{background:#f8d7d5}}
 .dangernote{margin:8px 0 0;padding:9px 12px;border-radius:6px;background:var(--rb);color:#8f1d1d;font-size:13px;border:1px solid #f0bcb9;animation:dbg2 1.6s ease-in-out infinite}@keyframes dbg2{50%{background:#f8d2cf;border-color:var(--r)}}
+.clin{display:inline-block;margin-left:8px;font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:var(--g);border-radius:3px;padding:1px 6px;vertical-align:1px}
+.clinnote{margin:8px 0 0;padding:9px 12px;border-radius:6px;background:var(--gb);color:#0b5a38;font-size:13px;border:1px solid #b8dcc9;line-height:1.55}
 .outnote{margin:6px 0 0;font-size:13px;color:var(--r)}
 .tn{display:grid;grid-template-columns:1fr 1fr}.tn div{padding:12px 14px}.tn div+div{border-left:1px solid var(--line)}
 .tn span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.tn b{display:block;font-size:15px;margin:2px 0}.tn small{font-size:12px;color:var(--mute)}
@@ -269,6 +271,26 @@ function bestCase(i,liveFixed){const el=new Set(eliminated()),me_=P[i];let ch=ch
   if(!best||r.pay>best.pay||(r.pay===best.pay&&r.rank<best.rank))best=r}
  return best}
 const seasonDone=()=>G.every(g=>EV[g.id]&&EV[g.id].state==='post')&&EV[FINAL]&&EV[FINAL].state==='post';
+// Worst possible finish for player i: every remaining pick of i's misses (this minimizes i's margin over every
+// rival at once), and the title goes to whichever alive team hurts i most. `hits` = games forced to go i's way.
+function worstCase(i,hits){hits=hits||new Set();const el=eliminated(),ch=champ(),me_=P[i];const open=G.map(g=>!(EV[g.id]&&EV[g.id].state==='post'));
+ const closed=P.map(q=>{let w=0,cf=0;G.forEach((g,j)=>{if(!open[j]&&pickState(g,q.p[j])==='y'){w++;if(CFPJ.includes(j))cf++}});return{w,cf}});
+ const Ts=ch?[ch]:Object.keys(SEED).filter(T=>!el.has(T));let worst=null;
+ for(const T of Ts){let ok=true;const out=G.map((g,j)=>{if(!open[j])return -1;const mine=me_.p[j][0];
+   if(!ch&&CFPJ.includes(j)){const k=sideOf(g,T);if(k>=0){if(hits.has(j)&&k!==mine)ok=false;return k}}
+   return hits.has(j)?mine:1-mine});
+  if(!ok)continue;
+  const keys=P.map((q,k)=>{let w=closed[k].w,cf=closed[k].cf;G.forEach((g,j)=>{if(open[j]&&q.p[j][0]===out[j]){w++;if(CFPJ.includes(j))cf++}});const c=q.c[1]===T;return(w+(c?q.c[0]:0))*10000+(c?100:0)+cf+(c?1:0)});
+  const pay=payouts(keys);const r={T,rank:keys.filter(x=>x>keys[i]).length+1,tied:keys.filter(x=>x===keys[i]).length>1,pay:pay[i]};
+  if(!worst||r.pay<worst.pay||(r.pay===worst.pay&&r.rank>worst.rank))worst=r}
+ return worst}
+function clinchedSet(){const out=new Map();if(seasonDone())return out;P.forEach((p,i)=>{const w=worstCase(i);if(w&&w.pay>0)out.set(i,w)});return out}
+// smallest sets (1 or 2 of i's open picks) that guarantee at least `need` dollars
+function clinchPaths(i,need){const openJ=G.map((g,j)=>j).filter(j=>!(EV[G[j].id]&&EV[G[j].id].state==='post'));
+ const ok=h=>{const w=worstCase(i,new Set(h));return w&&w.pay>=need-1e-9};
+ const singles=openJ.filter(j=>ok([j]));if(singles.length)return{size:1,sets:singles.map(j=>[j])};
+ const pairs=[];for(let a=0;a<openJ.length;a++)for(let b=a+1;b<openJ.length;b++)if(ok([openJ[a],openJ[b]]))pairs.push([openJ[a],openJ[b]]);
+ return pairs.length?{size:2,sets:pairs}:null}
 function dangerSet(EL){const out=new Set();if(seasonDone()||!Object.keys(liveSides()).length)return out;P.forEach((p,i)=>{if(EL.has(i))return;const b=bestCase(i,true);if(b&&b.pay<=0)out.add(i)});return out}
 function eliminatedSet(t){const out=new Set();if(seasonDone())return out;P.forEach((p,i)=>{const b=bestCase(i);if(b&&b.pay<=0)out.add(i)});return out}
 function table(){
@@ -446,16 +468,24 @@ function renderStandings(){
  const done=G.every(g=>EV[g.id]&&EV[g.id].state==='post')&&EV[FINAL]&&EV[FINAL].state==='post';
  const fin=done?payouts(t.map(x=>x.key)):null;
  $('lead').textContent=done?t.filter((x,k)=>fin[k]>0).map((x,k)=>`${x.n} ${money(fin[t.indexOf(x)])}`).join(' · '):lead.length>1?`${lead.length}-way tie for first at ${lead[0].pts}`:`${lead[0].n} leads with ${lead[0].pts}`;
- const EL=eliminatedSet(t),DG=dangerSet(EL);const DST0=P.map((p,i)=>i).filter(controlsDestiny);const DST=new Set(DST0.length<=5?DST0:[]);
- $('leadSub').textContent=(fav?`Title favorite right now: ${fav.n} at ${Math.round(fav.wp*100)}%. `:'')+(EL.size?`${NP-EL.size} of ${NP} can still finish in the money. `:`All ${NP} can still finish in the money. `)+(DG.size?`${DG.size} ${DG.size>1?'are':'is'} in danger of elimination if the live games end as they stand. `:'')+(DST0.length?`${DST0.length===1?P[DST0[0]].n+' is the only one who':DST0.length+' players'} still control${DST0.length===1?'s':''} their own destiny.`:'Nobody controls their own destiny anymore.');
+ const EL=eliminatedSet(t),DG=dangerSet(EL),CL=clinchedSet();const DST0=P.map((p,i)=>i).filter(controlsDestiny);const DST=new Set(DST0.length<=5?DST0:[]);
+ $('leadSub').textContent=(fav?`Title favorite right now: ${fav.n} at ${Math.round(fav.wp*100)}%. `:'')+(EL.size?`${NP-EL.size} of ${NP} can still finish in the money. `:`All ${NP} can still finish in the money. `)+(CL.size?`${CL.size} ${CL.size>1?'have':'has'} clinched money. `:'')+(DG.size?`${DG.size} ${DG.size>1?'are':'is'} in danger of elimination if the live games end as they stand. `:'')+(DST0.length?`${DST0.length===1?P[DST0[0]].n+' is the only one who':DST0.length+' players'} still control${DST0.length===1?'s':''} their own destiny.`:'Nobody controls their own destiny anymore.');
  const mx=Math.max(...t.map(x=>x.wp||0),.01);const nowPay=payouts(t.map(x=>x.key));
- $('tbl').innerHTML=t.map((x,k)=>`<tr data-n="${esc(x.n)}" class="${x.n===me?'meRow':''}${EL.has(x.i)?' out':''}${DG.has(x.i)?' dgr':''}"><td class="rk">${x.rank}</td><td>${esc(x.n)}${EL.has(x.i)?'<span class="elim">Eliminated</span>':DG.has(x.i)?'<span class="danger">In danger</span>':DST.has(x.i)?'<span class="dst">Controls own destiny</span>':''}${x.lv?` <span class="livep">+${x.lv} live</span>`:''}</td><td class="pts">${x.pts}</td><td class="hideS">${x.w}–${x.l}</td><td>${x.cfp}</td><td class="hideS">${x.max}</td><td>${SIM?`<span class="bar hideS" style="width:${Math.round(36*(x.wp||0)/mx)}px"></span>${(x.wp*100).toFixed(x.wp<.1?1:0)}%`:'…'}</td><td class="hideS">${SIM?Math.round(x.itm*100)+'%':'…'}</td><td class="money">${nowPay[k]?money(nowPay[k]):''}</td></tr>`).join('');
+ $('tbl').innerHTML=t.map((x,k)=>`<tr data-n="${esc(x.n)}" class="${x.n===me?'meRow':''}${EL.has(x.i)?' out':''}${DG.has(x.i)?' dgr':''}"><td class="rk">${x.rank}</td><td>${esc(x.n)}${CL.has(x.i)?`<span class="clin">${CL.get(x.i).pay>=PRIZE[0]-1e-9?'Clinched 1st':'Clinched $'+Math.floor(CL.get(x.i).pay)+'+'}</span>`:EL.has(x.i)?'<span class="elim">Eliminated</span>':DG.has(x.i)?'<span class="danger">In danger</span>':DST.has(x.i)?'<span class="dst">Controls own destiny</span>':''}${x.lv?` <span class="livep">+${x.lv} live</span>`:''}</td><td class="pts">${x.pts}</td><td class="hideS">${x.w}–${x.l}</td><td>${x.cfp}</td><td class="hideS">${x.max}</td><td>${SIM?`<span class="bar hideS" style="width:${Math.round(36*(x.wp||0)/mx)}px"></span>${(x.wp*100).toFixed(x.wp<.1?1:0)}%`:'…'}</td><td class="hideS">${SIM?Math.round(x.itm*100)+'%':'…'}</td><td class="money">${nowPay[k]?money(nowPay[k]):''}</td></tr>`).join('');
 }
 const ord=n=>n+(['th','st','nd','rd'][((n%100-20)%10+10)%10<4&&!(n%100>10&&n%100<14)?((n%100-20)%10+10)%10:0]||'th');
 function renderPath(){
  const el=$('path');const i=P.findIndex(p=>p.n===me);
  if(i<0){el.innerHTML=`<div class="ph"><h2>Whose path are we looking at?</h2><p>Pick a name to see win odds, the games that matter most, and a full pick card.</p></div><div class="names">${P.map(p=>`<button class="pk" data-n="${esc(p.n)}">${esc(p.n)}</button>`).join('')}</div>`;return}
  const t=ranked(),r=t.find(x=>x.i===i),p=P[i];const tied=t.filter(x=>x.rank===r.rank).length>1;const bc=bestCase(i),isOut=!seasonDone()&&bc&&bc.pay<=0;const bcl=!isOut&&!seasonDone()&&Object.keys(liveSides()).length?bestCase(i,true):null,inDanger=!!(bcl&&bcl.pay<=0);
+ const wc=!seasonDone()&&!isOut?worstCase(i):null;
+ let clinchTxt='';if(wc&&!seasonDone()){const lbl=set=>set.map(j=>{const st=pickState(G[j],P[i].p[j]);return`<b>${esc(pickLbl(G[j],P[i].p[j]))}</b>${st==='ly'?' (covering now)':st==='ln'?' (losing now)':''}`}).join(' + ');
+  const list=cp=>cp.sets.slice(0,6).map(lbl).join(cp.size===1?', or ':'; or ')+(cp.sets.length>6?` (+${cp.sets.length-6} more)`:'');
+  if(wc.pay>=PRIZE[0]-1e-9)clinchTxt=`<p class="clinnote"><b>Clinched 1st.</b> The $${PRIZE[0]} is yours no matter what happens.</p>`;
+  else{let parts=[];if(wc.pay>0)parts.push(`<b>Money clinched:</b> guaranteed at least ${money(wc.pay)} (worst case ${wc.tied?'T-':''}${ord(wc.rank)}).`);
+   else{const cm=clinchPaths(i,.01);if(cm)parts.push(`<b>Clinch money</b> if ${cm.size===1?'any one of these hits':'both picks in any of these pairs hit'}: ${list(cm)}.`)}
+   if(bc&&bc.pay>=PRIZE[0]-1e-9){const c1=clinchPaths(i,PRIZE[0]);if(c1)parts.push(`<b>Clinch 1st</b> if ${c1.size===1?'any one of these hits':'both picks in any of these pairs hit'}: ${list(c1)}.`)}
+   if(parts.length)clinchTxt=`<p class="clinnote">${parts.join('<br>')}</p>`}}
  const needs=inDanger?G.map((g,j)=>({g,j,s:pickState(g,P[i].p[j])})).filter(x=>x.s==='ln'):[];
  const sim=P.map((q,k)=>k===i?null:{n:q.n,same:q.p.filter((x,j)=>x[0]===p.p[j][0]).length}).filter(Boolean);const hi=Math.max(...sim.map(x=>x.same)),lo=Math.min(...sim.map(x=>x.same));
  const twins=sim.filter(x=>x.same===hi).map(x=>x.n),nems=sim.filter(x=>x.same===lo).map(x=>x.n);
@@ -469,7 +499,7 @@ function renderPath(){
  const res=s=>`<span class="res ${s}">${s==='y'?'W':s==='n'?'L':s==='ly'||s==='ln'?'LIVE':'–'}</span>`;
  const when=g=>{const e=EV[g.id];return e?(e.state==='in'?'Live, '+e.detail:e.state==='post'?'Final':tz(e.date)):''};
  const cn=TEAMS[p.c[1]]?TEAMS[p.c[1]].n:p.c[1];
- el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''} · max ${r.max} points${bc&&!isOut&&!seasonDone()?` · best possible finish: ${bc.tied?'T-':''}${ord(bc.rank)} (${money(bc.pay)})`:''}</p>${isOut?`<p class="outnote">Eliminated from the money. Even in your best possible scenario you finish ${(bc.tied?'T-':'')+ord(bc.rank)}, outside the top 3.</p>`:''}${inDanger?`<p class="dangernote"><b>In danger:</b> if the live games ended right now, you'd be eliminated from the money.${needs.length?` You need ${needs.map(x=>esc(pickLbl(x.g,P[i].p[x.j])))
+ el.innerHTML=`<div class="ph"><h2>${esc(p.n)}</h2><p>${tied?'Tied for ':''}${ord(r.rank)} of ${NP} · ${gap>0?gap+(gap>1?' points':' point')+' back':r.rank===1&&!tied?'in the lead':'tied for the lead'}${r.lv?` · ${r.lv} pick${r.lv>1?'s':''} covering live`:''} · max ${r.max} points${bc&&!isOut&&!seasonDone()?` · best possible finish: ${bc.tied?'T-':''}${ord(bc.rank)} (${money(bc.pay)})`:''}</p>${isOut?`<p class="outnote">Eliminated from the money. Even in your best possible scenario you finish ${(bc.tied?'T-':'')+ord(bc.rank)}, outside the top 3.</p>`:''}${clinchTxt}${inDanger?`<p class="dangernote"><b>In danger:</b> if the live games ended right now, you'd be eliminated from the money.${needs.length?` You need ${needs.map(x=>esc(pickLbl(x.g,P[i].p[x.j])))
  .join(' or ')} to flip.`:''}</p>`:''}</div>
  <div class="strip"><div class="win"><b>${pc(wp)}</b><span>Win chance</span></div><div><b>${SIM?Math.round(SIM.T3[i]/SIM.N*100)+'%':'…'}</b><span>Top-3 chance</span></div><div><b>${(()=>{const np=payouts(t.map(x=>x.key))[t.indexOf(r)];return np?money(np):'$0'})()}</b><span>If it ended now</span></div><div><b>${r.pts}</b><span>Points · ${r.w}–${r.l}</span></div><div><b>${r.cfp}<small style="font-size:15px;color:var(--mute)">/11</small></b><span>CFP right</span></div></div>
  <div class="cols"><div><div class="sec">Games that swing your top-3 chances most</div><div class="box"><table class="lt"><thead><tr><th>Game</th><th>Your pick</th><th>If it hits</th><th>If not</th></tr></thead><tbody>${roots.slice(0,7).map(x=>`<tr><td>${esc(x.g.n)}<small>${esc(when(x.g))}</small></td><td><b>${esc(pickLbl(x.g,p.p[x.j]))}</b></td><td class="up">${pc(x.ph)}</td><td class="dn">${pc(x.pm)}</td></tr>`).join('')||'<tr><td colspan="4">No open games move your chances.</td></tr>'}</tbody></table></div>
@@ -523,7 +553,7 @@ document.addEventListener('click',ev=>{const g=ev.target.closest('.g[data-g]');i
  const tr=ev.target.closest('tr[data-n]');if(tr){setMe(tr.dataset.n);location.hash='path';return}
  const b=ev.target.closest('.pk');if(b)setMe(b.dataset.n)});
 window.addEventListener('hashchange',render);
-window.PE={dangerSet,liveSides,bestCase,winOut,controlsDestiny,payouts,field,coverInfo,eliminatedSet,Phi,PhiInv,get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
+window.PE={worstCase,clinchedSet,clinchPaths,dangerSet,liveSides,bestCase,winOut,controlsDestiny,payouts,field,coverInfo,eliminatedSet,Phi,PhiInv,get EV(){return EV},set EV(v){EV=v},parse,table,simulate,ranked,G,P,pickState};
 render();load();
 }
 </script>
